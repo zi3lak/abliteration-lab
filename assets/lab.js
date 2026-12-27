@@ -16,8 +16,9 @@ const el = (tag, attrs = {}, parent) => {
 };
 const h = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstChild; };
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const dmy = iso => { if (!iso) return "b.d."; const d = new Date(iso); return d.toLocaleDateString("pl-PL", { day: "2-digit", month: "2-digit", year: "numeric" }); };
-const hm = iso => { if (!iso) return "b.d."; const d = new Date(iso); return d.toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" }); };
+const TZ = { timeZone: "Europe/Warsaw" };
+const dmy = iso => { if (!iso) return "b.d."; const d = new Date(iso); return d.toLocaleDateString("pl-PL", { ...TZ, day: "2-digit", month: "2-digit", year: "numeric" }); };
+const hm = iso => { if (!iso) return "b.d."; const d = new Date(iso); return d.toLocaleTimeString("pl-PL", { ...TZ, hour: "2-digit", minute: "2-digit" }); };
 
 async function getJSON(names) {
   for (const u of names) {
@@ -330,7 +331,7 @@ function liveRender(L, D) {
   $("#lvEta").textContent = L.eta_min != null ? (L.eta_min >= 60 ? `${Math.floor(L.eta_min / 60)} h ${L.eta_min % 60} min` : `${L.eta_min} min`) : (L.stage > 3 ? "trening zakończony" : "b.d.");
   $("#lvBar").style.width = (L.stage > 3 ? 100 : pct) + "%";
   $("#lvStages").innerHTML = L.stages.map((s, i) => `<li class="${i < L.stage ? "done" : i === L.stage && active ? "now" : ""}">${esc(s)}<small>${i === L.stage && active ? "teraz" : i < L.stage ? "gotowe" : ""}</small></li>`).join("");
-  $("#lvFoot").textContent = `Ostatnia aktualizacja danych: ${hm(L.updated_at)}. Strona odświeża je co minutę. Linia przerywana: wersja główna ${D ? D.main_model : "A6"} dla porównania.`;
+  $("#lvFoot").textContent = `Ostatnia aktualizacja danych: ${hm(L.updated_at)} czasu polskiego. Strona odświeża je co minutę. Linia przerywana: wersja główna ${D ? D.main_model : "A6"} dla porównania.`;
   pipeBox = active ? STAGE_TO_BOX(L.stage) : -1; pipeline(active);
   // chart
   const host = $("#liveChart");
