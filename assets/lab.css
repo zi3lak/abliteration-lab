@@ -126,7 +126,8 @@ table.data tr:last-child td{border-bottom:0}
 table.spec th{font:400 13px var(--sans);color:var(--mute);width:48%}
 table.spec td{font:500 14px var(--mono);color:var(--ink)}
 table.spec{border:1px solid var(--line)}
-.rounds td:first-child{white-space:nowrap}
+.rounds tr:not(.drow) td:first-child{white-space:nowrap}
+.rounds td.desc{white-space:normal}
 .rid{font:600 15px var(--mono);color:#fff}
 .rid small{display:block;font:400 11px var(--mono);color:var(--mute);margin-top:2px}
 .tag{display:inline-block;font:500 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border:1px solid var(--line2);color:var(--mute);border-radius:2px;white-space:nowrap}
