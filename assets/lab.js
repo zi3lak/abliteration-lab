@@ -470,3 +470,20 @@ async function boot() {
 }
 document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", boot) : boot();
 })();
+
+/* Spot: vertical file on narrow portrait screens, horizontal elsewhere. */
+(() => {
+  const v = document.getElementById("spotVideo");
+  if (!v) return;
+  const mq = matchMedia("(max-width: 640px) and (orientation: portrait)");
+  const pick = () => {
+    const tall = mq.matches, src = tall ? v.dataset.tall : v.dataset.wide;
+    const s = v.querySelector("source");
+    if (s.getAttribute("src") === src || !v.paused) return;
+    s.setAttribute("src", src);
+    v.poster = tall ? v.dataset.tallPoster : v.dataset.widePoster;
+    v.load();
+  };
+  pick();
+  mq.addEventListener("change", pick);
+})();

@@ -20,7 +20,7 @@
   <div class="top-in">
     <a class="brand" href="#"><span class="brand-mark" aria-hidden="true"></span>ABLITERATION<span class="brand-sub">laboratorium</span></a>
     <nav class="nav" aria-label="Sekcje">
-      <a href="#cel">Cel</a><a href="#abliteracja">Abliteracja</a><a href="#rundy">Rundy</a><a href="#ocena">Ocena</a><a href="#katalog">Katalog</a><a href="#live">Na żywo</a>
+      <a href="#spot">Film</a><a href="#cel">Cel</a><a href="#abliteracja">Abliteracja</a><a href="#rundy">Rundy</a><a href="#ocena">Ocena</a><a href="#katalog">Katalog</a><a href="#live">Na żywo</a>
     </nav>
     <a class="live-chip" href="#live" id="chip"><i class="dot"></i><span id="chipTxt">łączenie</span></a>
   </div>
@@ -49,6 +49,7 @@
 <div class="paper">
 <aside class="toc" aria-label="Spis treści">
   <ol>
+    <li class="toc-film"><a href="#spot">Film</a></li>
     <li><a href="#cel">Cel badania</a></li>
     <li><a href="#model">Model bazowy</a></li>
     <li><a href="#abliteracja">Etap I: abliteracja</a></li>
@@ -63,6 +64,20 @@
 </aside>
 
 <article class="body">
+
+<section id="spot" class="sec spot-sec">
+  <p class="num">Film</p>
+  <h2>Przesłuchanie</h2>
+  <p class="intro">Czterdzieści dziewięć sekund o tym, co robimy z Bielikiem. Model pokazujemy jako bielika ze światła zamkniętego w komorze przesłuchań. Szukamy w nim odruchu odmowy, wycinamy go, a potem sprawdzamy runda po rundzie, czy nie straciliśmy niczego innego.</p>
+  <figure class="fig video-fig">
+    <video id="spotVideo" controls playsinline preload="metadata" poster="assets/video/poster-16x9.webp"
+           data-wide="assets/video/przesluchanie-16x9.mp4" data-tall="assets/video/przesluchanie-9x16.mp4"
+           data-wide-poster="assets/video/poster-16x9.webp" data-tall-poster="assets/video/poster-9x16.webp">
+      <source src="assets/video/przesluchanie-16x9.mp4" type="video/mp4">
+    </video>
+    <figcaption><b>Film.</b> Każda scena odpowiada etapowi pracy: przesłuchanie to przebieg 842 poleceń przez 40 warstw modelu, czerwona nić to kierunek odmowy, pierścienie światła to kolejne rundy dostrajania, fiolki to protokół oceny. Liczby w lektorze pochodzą z naszych pomiarów. Przemoc jest umowna, bielik jest konstruktem ze światła. Pobierz: <a href="assets/video/przesluchanie-16x9.mp4" download>poziomo 16:9</a>, <a href="assets/video/przesluchanie-9x16.mp4" download>pionowo 9:16</a>.</figcaption>
+  </figure>
+</section>
 
 <section id="cel" class="sec">
   <p class="num">01</p>
