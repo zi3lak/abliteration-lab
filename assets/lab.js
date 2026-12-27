@@ -479,7 +479,9 @@ document.readyState === "loading" ? document.addEventListener("DOMContentLoaded"
   const pick = () => {
     const tall = mq.matches, src = tall ? v.dataset.tall : v.dataset.wide;
     const s = v.querySelector("source");
-    if (s.getAttribute("src") === src || !v.paused) return;
+    if (!v.paused) return;
+    v.classList.toggle("tall", tall);
+    if (s.getAttribute("src") === src) return;
     s.setAttribute("src", src);
     v.poster = tall ? v.dataset.tallPoster : v.dataset.widePoster;
     v.load();
