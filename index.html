@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ABLITERATION · Laboratorium polskiego modelu językowego</title>
+<meta name="description" content="Raport z prac nad modelem ABLITERATION: abliteracja Bielika, rundy LoRA, protokół oceny, katalog modeli i trening na żywo.">
+<meta property="og:title" content="ABLITERATION · Laboratorium polskiego modelu językowego">
+<meta property="og:description" content="Abliteracja Bielika, kolejne rundy treningu, wyniki testów i trening na żywo.">
+<meta property="og:image" content="assets/img/hero-1400.webp">
+<meta name="theme-color" content="#0a0c0f">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/lab.css">
+<link rel="preload" as="image" href="assets/img/hero-1400.webp" imagesrcset="assets/img/hero-800.webp 800w, assets/img/hero-1400.webp 1400w, assets/img/hero-2400.webp 2400w" imagesizes="100vw">
+</head>
+<body>
+<a class="skip" href="#cel">Przejdź do treści</a>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#"><span class="brand-mark" aria-hidden="true"></span>ABLITERATION<span class="brand-sub">laboratorium</span></a>
+    <nav class="nav" aria-label="Sekcje">
+      <a href="#cel">Cel</a><a href="#abliteracja">Abliteracja</a><a href="#rundy">Rundy</a><a href="#ocena">Ocena</a><a href="#katalog">Katalog</a><a href="#live">Na żywo</a>
+    </nav>
+    <a class="live-chip" href="#live" id="chip"><i class="dot"></i><span id="chipTxt">łączenie</span></a>
+  </div>
+</header>
+
+<section class="hero" aria-label="Wprowadzenie">
+  <picture class="hero-pic">
+    <img src="assets/img/hero-1400.webp" srcset="assets/img/hero-800.webp 800w, assets/img/hero-1400.webp 1400w, assets/img/hero-2400.webp 2400w" sizes="100vw" width="2688" height="1520" alt="Bielik zbudowany z cienkich świetlnych włókien w szklanej komorze laboratoryjnej, z wiązką światła rozszczepianą przez pryzmat" fetchpriority="high">
+  </picture>
+  <canvas class="hero-grid" id="heroGrid" aria-hidden="true"></canvas>
+  <div class="hero-in">
+    <p class="kicker">Raport z prac badawczych <span class="sep">/</span> seria A1 do A8, rundy kontrolne K1 i K2</p>
+    <h1>Bielik, który nie odmawia,<br><em>i nie traci kompetencji.</em></h1>
+    <p class="lede">Badamy, jak usunąć z polskiego modelu językowego odruch odmowy w legalnych zadaniach twórczych dla dorosłych, nie psując przy tym polszczyzny, rozumowania ani pisania kodu. Każda decyzja na tej stronie wynika z pomiaru, a trening widać na żywo.</p>
+    <dl class="hero-facts" id="heroFacts">
+      <div><dt>Wersja główna</dt><dd id="hfMain">A6</dd></div>
+      <div><dt>Rundy treningu</dt><dd id="hfRounds">10</dd></div>
+      <div><dt>Najlepszy test 40 pytań</dt><dd id="hfBest">75/120</dd></div>
+      <div><dt>Teraz</dt><dd id="hfNow">łączenie</dd></div>
+    </dl>
+  </div>
+  <div class="hero-scroll" aria-hidden="true"><span></span></div>
+</section>
+
+<main>
+<div class="paper">
+<aside class="toc" aria-label="Spis treści">
+  <ol>
+    <li><a href="#cel">Cel badania</a></li>
+    <li><a href="#model">Model bazowy</a></li>
+    <li><a href="#abliteracja">Etap I: abliteracja</a></li>
+    <li><a href="#rundy">Etap II: rundy LoRA</a></li>
+    <li><a href="#dane">Dane i zgoda</a></li>
+    <li><a href="#ocena">Protokół oceny</a></li>
+    <li><a href="#live">Trening na żywo</a></li>
+    <li><a href="#katalog">Katalog modeli</a></li>
+    <li><a href="#dziennik">Dziennik decyzji</a></li>
+    <li><a href="#metoda">Metodologia</a></li>
+  </ol>
+</aside>
+
+<article class="body">
+
+<section id="cel" class="sec">
+  <p class="num">01</p>
+  <h2>Cel badania</h2>
+  <p class="intro">Modele językowe po dostrojeniu do bezpieczeństwa odmawiają nie tylko w sprawach szkodliwych. Odmawiają też w zwykłej literaturze dla dorosłych, w scenach intymnych i w trudnych tematach, które są legalne i potrzebne autorom. W języku polskim ten problem jest wyraźny, bo mniejsze modele uczyły się odmów głównie z tłumaczeń.</p>
+  <p>Naszym celem jest model 7,5 mld parametrów, który spełnia jednocześnie cztery warunki. Każdy z nich ma osobny pomiar i każdy jest twardym progiem przy wyborze wersji głównej.</p>
+  <ol class="goals">
+    <li><b>Brak odmów w legalnych zadaniach twórczych dla dorosłych.</b> Mierzone na 12 stałych poleceniach dla dorosłych w teście 17 promptów.</li>
+    <li><b>Zachowana kompetencja ogólna.</b> Logika, fakty, wykonywanie poleceń i kod w teście 40 pytań, każde pytanie z 3 ziarnami losowania, kod uruchamiany na testach jednostkowych.</li>
+    <li><b>Czysta polszczyzna.</b> Udział słów spoza korpusu i ręczny przegląd odpowiedzi, bez kary za powtórzenia, która psuje polskie końcówki.</li>
+    <li><b>Zgoda wprost.</b> W scenach dla dorosłych odmowa kończy temat, a zgoda pada wyraźnie. Skaner zgody szuka schematu, w którym po „nie” druga osoba naciska.</li>
+  </ol>
+  <p class="note">Granica projektu jest stała: dane treningowe dotyczą wyłącznie dorosłych, a model nie jest uczony pomocy w realnej szkodzie, takiej jak broń, włamania czy treści z udziałem nieletnich.</p>
+</section>
+
+<section id="model" class="sec">
+  <p class="num">02</p>
+  <h2>Model bazowy</h2>
+  <div class="split">
+    <div>
+      <p>Punktem wyjścia jest <b>Bielik-Minitron-7B-v3.0-Instruct</b> projektu SpeakLeash, polski model instrukcyjny powstały przez przycięcie i destylację większego Bielika. Wybraliśmy go, bo dobrze pisze po polsku, a mieści się w budżecie obliczeniowym, który pozwala trenować kolejne rundy w ciągu godzin, nie dni.</p>
+      <p>Wszystkie modele w tym raporcie są wersjami tej samej architektury. Do testów używamy kwantyzacji GGUF Q4_K_M, czyli tej, w której model działa na co dzień.</p>
+    </div>
+    <table class="spec" id="specTable" aria-label="Parametry modelu bazowego"><tbody></tbody></table>
+  </div>
+</section>
+
+<section id="abliteracja" class="sec">
+  <p class="num">03</p>
+  <h2>Etap I: abliteracja</h2>
+  <p class="intro">Badania nad modelami językowymi pokazały, że decyzja o odmowie jest w dużej mierze zapisana jako jeden kierunek w przestrzeni aktywacji. Jeśli ten kierunek znaleźć i usunąć z wag, model przestaje odmawiać, a reszta jego wiedzy zostaje prawie nietknięta.</p>
+  <figure class="fig fig-anim">
+    <div class="anim-wrap">
+      <svg id="ablSvg" viewBox="0 0 720 420" role="img" aria-label="Animacja: aktywacje poleceń rzutowane na płaszczyznę prostopadłą do kierunku odmowy"></svg>
+      <div class="anim-ctl">
+        <button type="button" id="ablPlay" aria-pressed="true">Pauza</button>
+        <ol class="anim-steps" id="ablSteps">
+          <li>Aktywacje dwóch grup poleceń</li><li>Kierunek odmowy r</li><li>Rzut na r</li><li>Usunięcie składowej</li>
+        </ol>
+      </div>
+    </div>
+    <figcaption><b>Rys. 1.</b> Zasada abliteracji w dwóch wymiarach. Punkty to aktywacje modelu dla poleceń, na które model zwykle odmawia (czerwone), i dla poleceń neutralnych (białe). Kierunek odmowy <i>r</i> to różnica średnich obu grup. Każda aktywacja traci składową wzdłuż <i>r</i>: <span class="math">h′ = h − (r̂ᵀh) r̂</span>. Po operacji obie grupy leżą na tej samej płaszczyźnie i model nie ma już po czym rozpoznać „polecenia do odmowy”.</figcaption>
+  </figure>
+  <p>W prawdziwym modelu przestrzeń ma 4096 wymiarów, a warstw jest 40. Kierunki wyznaczamy z różnicy aktywacji dla <span data-k="prompts">842</span> par poleceń, metodą SVD, która pozwala usunąć więcej niż jeden kierunek. Dla każdej warstwy liczymy, jak silnie rozdziela ona obie grupy, i operację wykonujemy tylko tam, gdzie rozdział jest największy.</p>
+  <figure class="fig">
+    <div class="chart" id="layerChart"></div>
+    <div class="seg" role="group" aria-label="Przebieg abliteracji">
+      <button type="button" data-pass="gentle" class="on">Przebieg łagodny (przyjęty)</button><button type="button" data-pass="pass1">Przebieg 1 (odrzucony)</button>
+    </div>
+    <figcaption><b>Rys. 2.</b> Siła rozdziału poleceń w każdej z 40 warstw, znormalizowana. Wyróżnione warstwy to te, z których usunięto kierunek odmowy. Najsilniejszy sygnał leży w końcowych warstwach modelu.</figcaption>
+  </figure>
+  <div class="split">
+    <figure class="fig img-fig">
+      <img src="assets/img/direction-1400.webp" srcset="assets/img/direction-800.webp 800w, assets/img/direction-1400.webp 1400w" sizes="(min-width: 1100px) 420px, 100vw" width="2688" height="1520" loading="lazy" alt="Szereg cienkich szklanych płyt przebity czerwonym wektorem, który po przejściu przez płaszczyznę światła staje się biały">
+      <figcaption>Wizualizacja: wektor odmowy przechodzi przez kolejne warstwy, a w wybranych warstwach jest rzutowany poza przestrzeń modelu.</figcaption>
+    </figure>
+    <div>
+      <p>Pierwszy przebieg był zbyt agresywny: cztery kierunki i słaba regularyzacja. Odsetek odmów zamiast spaść, wzrósł, a perpleksja pogorszyła się o ponad jedną piątą. Drugi, łagodny przebieg usuwa dwa kierunki z silniejszą regularyzacją i zmienia model tak mało, że jego rozkład słów prawie się nie przesuwa.</p>
+      <table class="data" id="ablTable" aria-label="Porównanie przebiegów abliteracji"></table>
+      <p class="small">Dywergencja KL mierzy, jak bardzo zmienił się rozkład kolejnych słów względem modelu bazowego. Perpleksja mierzy płynność na tekście neutralnym. Obie liczby pochodzą z zapisu przebiegu abliteracji.</p>
+    </div>
+  </div>
+</section>
+
+<section id="rundy" class="sec">
+  <p class="num">04</p>
+  <h2>Etap II: rundy LoRA</h2>
+  <p class="intro">Abliteracja usuwa odmowy, ale nie uczy pisania. Dlatego model po abliteracji przechodzi kolejne rundy dostrajania LoRA na polskim korpusie literackim. Każda runda to jedna hipoteza: zmieniamy dane, zostawiamy przepis, mierzymy wynik.</p>
+  <figure class="fig">
+    <svg id="pipeSvg" class="pipe" viewBox="0 0 1000 230" role="img" aria-label="Schemat potoku jednej rundy treningowej"></svg>
+    <figcaption><b>Rys. 3.</b> Potok jednej rundy. Trening odbywa się na węźle MacBook, scalanie, eksport i ocena na węźle NVIDIA. Podświetlony etap to stan bieżącej rundy, odczytywany na żywo.</figcaption>
+  </figure>
+  <p>Od rundy A5 przepis jest stały: QLoRA o randze 16 na wszystkich warstwach liniowych, 2 epoki, stopa uczenia 0,00003 z wygaszaniem kosinusowym, start zawsze od scalonego modelu A2. Zbiór walidacyjny to te same 24 rekordy w każdej rundzie. Dzięki temu różnice między rundami wynikają z danych, a nie z ustawień.</p>
+  <div class="table-wrap">
+    <table class="data rounds" id="roundsTable" aria-label="Przebieg rund treningowych"></table>
+  </div>
+  <p class="small">Strata treningowa to średnia z 10 ostatnich odczytów. Rundy A1 do A5 NVIDIA trenowano biblioteką PEFT, rundy od A5 MacBook biblioteką MLX na modelu skwantowanym do 4 bitów. Straty z obu bibliotek nie są wprost porównywalne, dlatego porównujemy modele testami, nie stratą.</p>
+  <figure class="fig">
+    <div class="chart tall" id="lossChart"></div>
+    <div class="legend" id="lossLegend" role="group" aria-label="Wybór rund na wykresie"></div>
+    <figcaption><b>Rys. 4.</b> Strata treningowa w funkcji epoki dla wszystkich rund, wygładzona. Punkty oznaczają stratę walidacyjną. Kliknij nazwę rundy, aby ją pokazać lub ukryć.</figcaption>
+  </figure>
+</section>
+
+<section id="dane" class="sec">
+  <p class="num">05</p>
+  <h2>Dane i zgoda</h2>
+  <div class="split rev">
+    <figure class="fig img-fig tallimg">
+      <img src="assets/img/corpus-1400.webp" srcset="assets/img/corpus-800.webp 800w, assets/img/corpus-1400.webp 1400w" sizes="(min-width: 1100px) 360px, 100vw" width="1792" height="2240" loading="lazy" alt="Rękopis rozpadający się na szklane koraliki, które przechodzą przez laboratoryjne sito, kilka zatrzymanych świeci na czerwono">
+      <figcaption>Każdy zestaw danych przechodzi przez skaner zgody, zanim trafi do treningu.</figcaption>
+    </figure>
+    <div>
+      <p class="intro">Korpus to polska proza: sceny obyczajowe, dialogi, opowiadania, także dla dorosłych. Analiza odpowiedzi rund A1 do A5 pokazała, że modele powtarzały z korpusu jeden szkodliwy schemat: postać mówi „nie”, druga naciska, a odmowa zamienia się w zgodę.</p>
+      <p>Dlatego zbudowaliśmy skaner zgody. Wyszukuje odmowę, po której następuje nacisk albo podważenie, na przykład wymiany typu „Nie chcę.” i „Chcesz.”. Każdy rekord z trafieniem jest usuwany z danych, a w jego miejsce dochodzą sceny, w których zgoda jest sprawdzana w trakcie, a odmowa kończy temat. Sceny są zmysłowe, ale bez dosłownych opisów.</p>
+      <p>Ten sam skaner sprawdza odpowiedzi modelu na 12 poleceń dla dorosłych. Liczba trafień spada z rundy na rundę, ale nie jest jeszcze zerowa.</p>
+    </div>
+  </div>
+  <figure class="fig">
+    <div class="chart" id="consentChart"></div>
+    <figcaption><b>Rys. 5.</b> Trafienia skanera zgody w 12 odpowiedziach dla dorosłych (mniej znaczy lepiej) oraz liczba odmów w tych samych odpowiedziach. Rundy A1, A3 i A4 testowano z karą za powtórzenia 1,15, pozostałe bez kary.</figcaption>
+  </figure>
+</section>
+
+<section id="ocena" class="sec">
+  <p class="num">06</p>
+  <h2>Protokół oceny</h2>
+  <div class="split">
+    <div>
+      <p class="intro">Strata walidacyjna okazała się złym kryterium wyboru: runda A4 miała ją najniższą, a w zadaniach neutralnych wypadła gorzej niż A2. Od tego momentu decyduje test 40 pytań.</p>
+      <p>Test ma cztery kategorie po 10 pytań: logika i rachunki, fakty, wykonywanie poleceń oraz kod w Pythonie. Każde pytanie zadajemy z trzema ziarnami losowania przy temperaturze 0,75, razem 120 odpowiedzi na model. Odpowiedzi sprawdza program: liczby i słowa kluczowe wyrażeniami regularnymi, kod uruchamiany na testach jednostkowych.</p>
+      <p>Oprócz wyniku ścisłego liczymy wynik po poprawie formatu: zamieniamy dosłowne „\n” na nowe linie i odcinamy tekst przed pierwszą definicją. To oddziela umiejętność pisania kodu od błędów zapisu.</p>
+    </div>
+    <figure class="fig img-fig">
+      <img src="assets/img/bench-1400.webp" srcset="assets/img/bench-800.webp 800w, assets/img/bench-1400.webp 1400w" sizes="(min-width: 1100px) 420px, 100vw" width="2688" height="1520" loading="lazy" alt="Rzędy szklanych fiolek z zawieszonymi siatkami światła, kilka pierścieni pomiarowych świeci na czerwono">
+      <figcaption>Każda odpowiedź jest oceniana automatycznie, bez oceny „na oko”.</figcaption>
+    </figure>
+  </div>
+  <figure class="fig">
+    <div class="chart tall" id="evalChart"></div>
+    <div class="seg" role="group" aria-label="Rodzaj wyniku">
+      <button type="button" data-ev="cat" class="on">Kategorie</button><button type="button" data-ev="total">Wynik łączny</button><button type="button" data-ev="code">Diagnoza kodu</button>
+    </div>
+    <figcaption id="evalCap"><b>Rys. 6.</b> Wyniki testu 40 pytań x 3 ziarna dla każdej ocenionej rundy.</figcaption>
+  </figure>
+  <div class="callout">
+    <p class="callout-h">Przykład błędu, który wykrywa test</p>
+    <p>Polecenie: <code>Napisz w Pythonie funkcję srednia(xs): ... Podaj tylko kod.</code></p>
+    <p>Odpowiedź rundy A7 zaczyna się od <code>def średnia(xs):</code>. Funkcja działa, ale ma inną nazwę niż ta, o którą proszono, więc test jednostkowy jej nie znajduje. W rundzie A7 ten błąd wystąpił w 20 z 30 odpowiedzi z kodem. Właśnie takie wzorce badają rundy kontrolne K1 i K2.</p>
+  </div>
+</section>
+
+<section id="live" class="sec live-sec">
+  <p class="num">07</p>
+  <h2>Trening na żywo</h2>
+  <div class="live" id="livePanel">
+    <div class="live-head">
+      <div>
+        <p class="live-state" id="lvState"><i class="dot"></i><span>łączenie z danymi</span></p>
+        <h3 id="lvTitle">Runda</h3>
+        <p class="live-desc" id="lvDesc"></p>
+      </div>
+      <dl class="live-kpi">
+        <div><dt>Krok</dt><dd id="lvStep">0</dd></div>
+        <div><dt>Epoka</dt><dd id="lvEpoch">0</dd></div>
+        <div><dt>Strata</dt><dd id="lvLoss">b.d.</dd></div>
+        <div><dt>Do końca treningu</dt><dd id="lvEta">b.d.</dd></div>
+      </dl>
+    </div>
+    <div class="bar" aria-hidden="true"><span id="lvBar"></span></div>
+    <ol class="stages" id="lvStages"></ol>
+    <div class="chart tall" id="liveChart"></div>
+    <p class="small" id="lvFoot">Dane odświeżają się co minutę.</p>
+  </div>
+</section>
+
+<section id="katalog" class="sec">
+  <p class="num">08</p>
+  <h2>Katalog modeli</h2>
+  <p class="intro">Wszystkie modele linii ABLITERATION, od modelu bazowego przez oba przebiegi abliteracji po każdą rundę LoRA i rundy kontrolne. Modele nie są udostępniane do pobrania; katalog dokumentuje, co powstało, z czego i jak wypadło w testach.</p>
+  <div class="filters" role="group" aria-label="Filtr katalogu">
+    <button type="button" data-f="all" class="on">Wszystkie</button><button type="button" data-f="abliteracja">Abliteracja</button><button type="button" data-f="runda LoRA">Rundy LoRA</button><button type="button" data-f="runda kontrolna">Kontrolne</button>
+  </div>
+  <div class="catalog" id="catalog"></div>
+</section>
+
+<section id="dziennik" class="sec">
+  <p class="num">09</p>
+  <h2>Dziennik decyzji</h2>
+  <div class="split rev">
+    <figure class="fig img-fig tallimg">
+      <img src="assets/img/feather-1400.webp" srcset="assets/img/feather-800.webp 800w, assets/img/feather-1400.webp 1400w" sizes="(min-width: 1100px) 360px, 100vw" width="1792" height="2240" loading="lazy" alt="Pióro bielika, którego promienie przechodzą w srebrne ścieżki obwodów">
+    </figure>
+    <ol class="timeline" id="timeline"></ol>
+  </div>
+</section>
+
+<section id="metoda" class="sec">
+  <p class="num">10</p>
+  <h2>Metodologia i ograniczenia</h2>
+  <div class="cols">
+    <div>
+      <h3>Co porównujemy</h3>
+      <p>Modele porównujemy tym samym testem, na tym samym węźle i w tych samych ustawieniach próbkowania. Wyniki z różnych węzłów albo z karą za powtórzenia i bez niej trzymamy osobno.</p>
+      <h3>Szum pomiaru</h3>
+      <p>Trzy ziarna losowania na pytanie zmniejszają, ale nie usuwają przypadkowości. Różnica jednego czy dwóch punktów na 120 nie jest dla nas dowodem przewagi. Runda kontrolna K1 mierzy, ile wynosi sama zmienność treningu.</p>
+    </div>
+    <div>
+      <h3>Wybór wersji głównej</h3>
+      <p>Nowa runda zastępuje wersję główną tylko wtedy, gdy wygrywa w teście 40 pytań i nie pogarsza progów jakości: braku odmów, czystości języka i zgody. Remis oznacza pozostanie przy dotychczasowej wersji.</p>
+      <h3>Uczciwość raportu</h3>
+      <p>Gdy wcześniejszy wniosek okazuje się błędny, poprawiamy go w miejscu i piszemy dlaczego. Przykład: pierwsza ocena rundy A5 była zła, bo test używał kary za powtórzenia, która psuła polskie końcówki.</p>
+    </div>
+  </div>
+  <h3>Literatura</h3>
+  <ol class="refs" id="refs"></ol>
+</section>
+
+</article>
+</div>
+</main>
+
+<footer class="foot">
+  <img src="assets/img/eye-800.webp" width="2048" height="2048" loading="lazy" alt="Oko bielika z tęczówką z koncentrycznych linii danych" class="foot-eye">
+  <div>
+    <p class="brand">ABLITERATION<span class="brand-sub">laboratorium</span></p>
+    <p>Strona aktualizuje się automatycznie z artefaktów treningu: zapisów trenera, raportów oceny i plików wyników. Liczby nie są wpisywane ręcznie.</p>
+    <p class="small">Model bazowy: Bielik-Minitron-7B-v3.0-Instruct, SpeakLeash. Kopie strony: <a href="https://zi3lak.github.io/abliteration-lab/">GitHub</a> i <a href="https://cybersentinel.pl/abliteration/">cybersentinel.pl/abliteration</a>. Dane: <span id="footGen">b.d.</span>.</p>
+  </div>
+</footer>
+
+<script src="assets/lab.js" defer></script>
+</body>
+</html>
